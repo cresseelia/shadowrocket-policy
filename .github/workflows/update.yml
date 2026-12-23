@@ -27,27 +27,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Verify generation behavior
         run: python -m unittest -v
       - name: Fetch, validate and generate all outputs
-        run: python generate.py
+        run: python generate.py --refresh-snapshots
       - name: Report cached upstreams
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          sources = json.loads(Path('generated/manifest.json').read_text())['sources']
-          for source in sources:
+          import hashlib, os
+          directory = Path('generated')
+          manifest = json.loads((directory / 'manifest.json').read_text())
+          for name, info in manifest['files'].items():
+              data = (directory / name).read_bytes()
+              if len(data) != info['bytes'] or hashlib.sha256(data).hexdigest() != info['sha256']:
+                  raise SystemExit('Output verification failed: ' + name)
+          summary = [f"Direct: {manifest['routing_direct_rules']} · Reject: {manifest['native_early_reject_rules']}"]
+          for source in manifest['sources']:
               if source['fallback']:
-                  print('::warning::Using dated DNS scope snapshot for ' + source['name'] + '; upstream fetch or parsing failed.')
+                  status = 'STALE' if source['fallback_stale'] else 'cached'
+                  message = (f"{source['name']}: {source['fallback_reason']}, {status} DNS snapshot "
+                             f"from {source['fallback_recorded']} ({source['domains']} domains)")
+                  print('::warning::' + message)
+                  summary.append(message)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as report:
+              print('\n\n'.join(summary), file=report)
           PY
       - name: Publish successful generation
         run: |
           git add -- generated/native-reject.module generated/reject-deferred.list generated/direct.list generated/adblock.module generated/manifest.json
+          git add -- snapshots/ad-platform.module snapshots/httpdns.module snapshots/verified.json
           if git diff --cached --quiet; then
             echo 'Sources and generated policy are unchanged.'
             exit 0

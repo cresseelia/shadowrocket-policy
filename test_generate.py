@@ -1,13 +1,16 @@
 import json
 import re
 import datetime
+import hashlib
+from urllib.error import HTTPError
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from generate import (TRAVELCUBE_EXCEPTIONS, TRAVELCUBE_GIF, TRAVELCUBE_THUMB,
-                      add_adblock, build, curate_adblock, fetch, parse, write_outputs)
+                      add_adblock, build, curate_adblock, fetch, parse, write_outputs,
+                      load_manifest, refresh_snapshots)
 
 
 def source(name='test', policy='REJECT', use='routing', format='module', early=False):
@@ -16,6 +19,67 @@ def source(name='test', policy='REJECT', use='routing', format='module', early=F
 
 
 class GenerationTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root / 'snapshots').mkdir()
+        self.cache = self.root / 'snapshots/test.module'
+        self.index = self.root / 'snapshots/verified.json'
+        self.feature = dict(source(use='dns', early=True), fallback='snapshots/test.module',
+                            retain_verified=True, fallback_max_days=7)
+        self.cache.write_bytes(b'[Rule]\nDOMAIN,ads.example.com,REJECT\nDOMAIN,login.example.org,DIRECT\n')
+        self.stamp = dict(recorded=(datetime.date.today() - datetime.timedelta(days=36)).isoformat(),
+                          url=self.feature['url'], sha256=hashlib.sha256(self.cache.read_bytes()).hexdigest())
+        self.index.write_text(json.dumps({'test': self.stamp}))
+
+    def test_stale_feature_is_visible_and_does_not_freeze_routing(self):
+        old = self.index.read_bytes()
+        with patch('generate.download', side_effect=HTTPError('https://example.com', 403, '', {}, None)):
+            cached = fetch(self.feature, self.root)
+            with self.assertRaisesRegex(ValueError, '403'):
+                fetch(source(), self.root)
+        live = parse(source(), b'[Rule]\nDOMAIN,new.example.com,REJECT\nDOMAIN-SUFFIX,example.org,REJECT\n')
+        result = build([cached, live], {'early': ['new.example.com', 'ads.example.com']})
+        self.assertNotIn('example.org', result['native-reject.module'])
+        report = json.loads(result['manifest.json'])['sources'][0]
+        self.assertTrue(report['fallback_stale'])
+        self.assertEqual(report['fallback_reason'], 'HTTP 403')
+        self.assertEqual(report['fallback_recorded'], self.stamp['recorded'])
+        refresh_snapshots(self.root, [cached, live])
+        self.assertEqual(old, self.index.read_bytes())
+
+    def test_reject_corrupt_misbound_or_future_snapshot(self):
+        for field, value in [('sha256', 'bad'), ('url', 'https://different.example.com'),
+                             ('recorded', (datetime.date.today() + datetime.timedelta(days=1)).isoformat())]:
+            self.index.write_text(json.dumps({'test': {**self.stamp, field: value}}))
+            with self.subTest(field=field), patch('generate.download', return_value=b'<html>error</html>'):
+                with self.assertRaises(ValueError):
+                    fetch(self.feature, self.root)
+
+    def test_recovery_refreshes_only_domain_scopes(self):
+        body = (b'[Rule]\nDOMAIN,updated.example.com,REJECT,extended-matching\n'
+                b'DOMAIN-SUFFIX,login.example.org,DIRECT\n[Script]\nno-script-here\n')
+        with patch('generate.download', return_value=body):
+            recovered = fetch(self.feature, self.root)
+        self.assertFalse(recovered.fallback)
+        refresh_snapshots(self.root, [recovered])
+        self.assertNotIn(b'no-script-here', self.cache.read_bytes())
+        with patch('generate.download', side_effect=OSError('offline')):
+            cached = fetch(self.feature, self.root)
+        self.assertFalse(cached.fallback_stale)
+        self.assertEqual(cached.domains, recovered.domains)
+        self.assertEqual(cached.protected, recovered.protected)
+        self.assertEqual(cached.snapshot_date, datetime.date.today().isoformat())
+
+    def test_production_snapshots_match_approved_metadata(self):
+        root = Path(__file__).resolve().parent
+        sources, _ = load_manifest(root / 'sources.toml')
+        with patch('generate.download', side_effect=OSError('offline')):
+            for item in sources:
+                if item.get('retain_verified'):
+                    self.assertTrue(fetch(item, root).fallback)
+
     def adblock_fixture(self, status=None):
         if status is None:
             status = (r'^https?:\/\/ios\.chat\.openai\.com\/public-api\/mobile\/app_support_status '

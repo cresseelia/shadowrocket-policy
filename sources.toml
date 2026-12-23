@@ -50,7 +50,7 @@ use = "dns"
 early = true
 min_domains = 100
 fallback = "snapshots/ad-platform.module"
-fallback_recorded = "2026-11-08"
+retain_verified = true
 fallback_max_days = 7
 
 [[sources]]
@@ -62,7 +62,7 @@ use = "dns"
 early = true
 min_domains = 10
 fallback = "snapshots/httpdns.module"
-fallback_recorded = "2026-11-08"
+retain_verified = true
 fallback_max_days = 7
 
 [checks]

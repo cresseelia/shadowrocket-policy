@@ -1,0 +1,12 @@
+{
+  "ad-platform": {
+    "recorded": "2026-11-08",
+    "sha256": "91e5a18789e7dbd7618525385d793172c28a6203aa89674d58ca7b493bcf94fe",
+    "url": "https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx"
+  },
+  "httpdns": {
+    "recorded": "2026-11-08",
+    "sha256": "a6961e6d11b42d25cc4b4d736ea8aa94054c0ef71607339cfa28f38b26f7ed3b",
+    "url": "https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx"
+  }
+}

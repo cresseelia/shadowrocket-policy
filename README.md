@@ -1,6 +1,6 @@
 # Shadowrocket Policy
 
-合并公开上游规则，生成带 `pre-matching` 的原生拒绝模块和国内直连规则。每日 10:23 UTC 自动更新。
+合并公开上游规则，生成带 `pre-matching` 的原生拒绝模块和国内直连规则。每日 10:23 UTC 计划运行，实际执行时间取决于 GitHub Actions 排队情况。最近一次发布的数据来源和状态见 [manifest.json](generated/manifest.json)，构建结果见 [Actions](https://github.com/cresseelia/shadowrocket-policy/actions/workflows/update.yml)。
 
 ## 使用
 
@@ -55,6 +55,16 @@ python3 generate.py
 
 `sources.toml` 管理上游和覆盖检查；`corrections.toml` 登记经确认的例外。例外只退出提前拒绝，已有连接规则仍需相应修正。`reject-deferred.list` 非空时，在具体正常路由之后引用并指定 REJECT。`manifest.json` 记录来源哈希、更新状态和数量。
 
-下载或校验失败不发布新结果。部分上游不可用时使用有期限的快照，过期停止更新。各上游许可与署名要求继续适用，广告合集保留 zirawell 的作者与主页信息。
+### 上游故障处理
+
+五个主规则源和广告合集必须全部通过下载和校验。失败时保留上次发布结果。
+
+只有可莉广告平台与 HTTPDNS 两个补充源允许独立回退。每次运行先请求实时源。获取或解析失败时，生成器核对 `snapshots/verified.json` 中的来源、记录日期和 SHA-256，重新解析对应的纯域名快照，保留放行范围。校验失败、日期在未来、规则过少或覆盖检查失败都会阻止发布。
+
+超过七天的已验证快照标为 `fallback_stale: true`。Actions 摘要和警告会显示原因与实际快照日期，主规则继续更新。回退期间不会重写快照日期。未启用 `retain_verified` 的普通快照仍然到期停用。
+
+CI 使用 `python generate.py --refresh-snapshots`。实时源恢复且全部检查通过后，只从有效响应中导出域名拒绝规则和受保护域名，验证往返解析结果，再随生成文件一起提交。手动运行 `python generate.py` 只生成输出，不改快照。
+
+各上游许可与署名要求继续适用，广告合集保留 zirawell 的作者与主页信息。
 
 仅公开规则与生成工具，私有配置放在已忽略的 `private/`。

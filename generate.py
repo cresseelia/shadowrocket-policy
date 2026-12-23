@@ -46,6 +46,9 @@ class Parsed:
     sha256: str
     fallback: bool = False
     protected: set = field(default_factory=set)
+    fallback_stale: bool = False
+    fallback_reason: str | None = None
+    snapshot_date: str | None = None
 
 
 def domain(value):
@@ -166,7 +169,9 @@ def build(parsed, checks, corrections=None):
                         'sha256': item.sha256, 'domains': len(item.domains),
                         'extra_rules': len(item.extras),
                         'fallback': item.fallback,
-                        'fallback_recorded': item.source.get('fallback_recorded') if item.fallback else None,
+                        'fallback_recorded': item.snapshot_date,
+                        'fallback_stale': item.fallback_stale,
+                        'fallback_reason': item.fallback_reason,
                         'skipped_other_policies': item.skipped_other_policies})
     early, deferred = [], []
     for scope, options in sorted(candidates.items()):
@@ -242,20 +247,65 @@ def download(url):
     return body
 
 
+def verified_index(root):
+    return json.loads((root / 'snapshots/verified.json').read_text(encoding='utf-8'))
+
+
+def read_snapshot(source, root, reason):
+    body = (root / source['fallback']).read_bytes()
+    verified = source.get('retain_verified', False)
+    if verified:
+        # Bind the last successful publication to the same upstream and bytes.
+        entry = verified_index(root)[source['name']]
+        if entry['url'] != source['url'] or entry['sha256'] != hashlib.sha256(body).hexdigest():
+            raise ValueError(source['name'] + ': snapshot identity or checksum mismatch')
+        recorded = entry['recorded']
+    else:
+        recorded = source['fallback_recorded']
+    age = (datetime.date.today() - datetime.date.fromisoformat(recorded)).days
+    stale = age > source['fallback_max_days']
+    if age < 0 or (stale and not verified):
+        raise ValueError(source['name'] + ': cached DNS scope expired or future-dated')
+    item = parse(source, body)
+    item.fallback = True
+    item.fallback_stale = stale
+    item.fallback_reason = reason
+    item.snapshot_date = recorded
+    return item
+
+
+def refresh_snapshots(root, parsed):
+    live = [item for item in parsed if item.source.get('retain_verified') and not item.fallback]
+    if not live:
+        return
+    index = verified_index(root)
+    today = datetime.date.today().isoformat()
+    updates = {}
+    for item in live:
+        src = item.source
+        # Keep only validated DNS scope. DIRECT here denotes a protected scope,
+        # never a routing rule. No upstream scripts, headers or URLs are copied.
+        rows = [','.join((kind, name, 'REJECT', *options))
+                for kind, name, options in sorted(item.domains)]
+        rows.extend(f'{kind},{name},DIRECT' for kind, name in sorted(item.protected))
+        body = '# Domain scopes only. See verified.json for provenance.\n[Rule]\n' + '\n'.join(rows) + '\n'
+        cached = parse(src, body.encode())
+        if cached.domains != item.domains or cached.protected != item.protected:
+            raise ValueError('Snapshot round-trip changed DNS scope')
+        updates[Path(src['fallback']).name] = body
+        index[src['name']] = dict(url=src['url'], recorded=today, sha256=cached.sha256)
+    updates['verified.json'] = json.dumps(index, indent=2, sort_keys=True) + '\n'
+    write_outputs(root / 'snapshots', updates)
+
+
 def fetch(source, source_root=Path('.')):
     try:
         body = download(source['url'])
         return parse(source, body)
-    except Exception as error:
+    except (OSError, ValueError, HTTPError) as error:
         if source.get('fallback') and source['use'] == 'dns':
-            recorded = datetime.date.fromisoformat(source['fallback_recorded'])
-            age = (datetime.date.today() - recorded).days
-            if not 0 <= age <= source['fallback_max_days']:
-                raise ValueError(source['name'] + ': cached DNS scope expired; refresh it explicitly') from None
-            body = (source_root / source['fallback']).read_bytes()
-            item = parse(source, body)
-            item.fallback = True
-            return item
+            reason = f'HTTP {error.code}' if isinstance(error, HTTPError) else type(error).__name__
+            return read_snapshot(source, source_root, reason)
         # Only controlled identifiers; never dump an upstream response body.
         detail = str(error) if type(error) is ValueError else type(error).__name__
         if isinstance(error, HTTPError):
@@ -365,6 +415,11 @@ def load_manifest(path):
             fallback = Path(source['fallback'])
             if fallback.is_absolute() or '..' in fallback.parts or source['use'] != 'dns':
                 raise ValueError('Fallback must be a repository-local DNS scope snapshot')
+        if source.get('retain_verified'):
+            if (source['use'] != 'dns' or source['format'] != 'module' or
+                    not re.fullmatch(r'[a-z0-9-]+', source['name']) or
+                    source.get('fallback') != 'snapshots/' + source['name'] + '.module'):
+                raise ValueError('Only named DNS module snapshots may be retained')
     return sources, config.get('checks', {})
 
 
@@ -373,6 +428,8 @@ def main():
     parser.add_argument('--sources', type=Path, default=Path('sources.toml'))
     parser.add_argument('--output', type=Path, default=Path('generated'))
     parser.add_argument('--corrections', type=Path, default=Path('corrections.toml'))
+    parser.add_argument('--refresh-snapshots', action='store_true',
+                        help='Update verified DNS snapshots after all output checks pass')
     args = parser.parse_args()
     sources, checks = load_manifest(args.sources)
     adblock = tomllib.loads(args.sources.read_text(encoding='utf-8')).get('adblock')
@@ -383,6 +440,8 @@ def main():
     files = build(parsed, checks, corrections)
     if adblock:
         files = add_adblock(files, adblock, adblock_download.result())
+    if args.refresh_snapshots:
+        refresh_snapshots(args.sources.parent, parsed)
     write_outputs(args.output, files)
     print(json.dumps(json.loads(files['manifest.json']), ensure_ascii=False, indent=2))
 
