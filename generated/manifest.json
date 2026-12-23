@@ -8,6 +8,8 @@
       "extra_rules": 0,
       "fallback": false,
       "fallback_recorded": null,
+      "fallback_stale": false,
+      "fallback_reason": null,
       "skipped_other_policies": 0
     },
     {
@@ -18,36 +20,44 @@
       "extra_rules": 78,
       "fallback": false,
       "fallback_recorded": null,
+      "fallback_stale": false,
+      "fallback_reason": null,
       "skipped_other_policies": 0
     },
     {
       "name": "gmo-direct",
       "url": "https://cdn.jsdelivr.net/gh/GMOogway/shadowrocket-rules@master/sr_direct_list.module",
-      "sha256": "6c843a8ac7224bae5ab893567a3b7afec84b43eafc9918dc343ef7cdfc775603",
-      "domains": 110242,
-      "extra_rules": 8,
+      "sha256": "61b9a1a3e0157b9c4dc5739d0e97ee96c5c4ae1eabb4c1f104396b2cd7dd19e7",
+      "domains": 108160,
+      "extra_rules": 3,
       "fallback": false,
       "fallback_recorded": null,
+      "fallback_stale": false,
+      "fallback_reason": null,
       "skipped_other_policies": 0
     },
     {
       "name": "main-reject",
       "url": "https://cdn.jsdelivr.net/gh/Vincent-Loeng/shadowrocket-rules@release/reject.list",
-      "sha256": "666e3fcd28b0b0a50855dbb5fc432755f22902dc2a45856d827860536c45616e",
-      "domains": 200708,
+      "sha256": "f07b3b8dd1231ade91ed35f5a6539bf7cd1d8d93abd30fc3e63c45fc186805a7",
+      "domains": 217932,
       "extra_rules": 0,
       "fallback": false,
       "fallback_recorded": null,
+      "fallback_stale": false,
+      "fallback_reason": null,
       "skipped_other_policies": 0
     },
     {
       "name": "gmo-reject",
       "url": "https://cdn.jsdelivr.net/gh/GMOogway/shadowrocket-rules@master/sr_reject_list.module",
-      "sha256": "873432efd9bc2719c7a78d73e3581fcab3db89a3d38d82ce987236dbbf4ae628",
-      "domains": 200715,
+      "sha256": "160a1eacfd1a4afcfd3b1a0a75626f5b8c6ca2327088f44a069101612585bf76",
+      "domains": 217937,
       "extra_rules": 0,
       "fallback": false,
       "fallback_recorded": null,
+      "fallback_stale": false,
+      "fallback_reason": null,
       "skipped_other_policies": 0
     },
     {
@@ -58,6 +68,8 @@
       "extra_rules": 0,
       "fallback": true,
       "fallback_recorded": "2026-11-08",
+      "fallback_stale": true,
+      "fallback_reason": "HTTP 403",
       "skipped_other_policies": 5
     },
     {
@@ -68,11 +80,13 @@
       "extra_rules": 0,
       "fallback": true,
       "fallback_recorded": "2026-11-08",
+      "fallback_stale": true,
+      "fallback_reason": "HTTP 403",
       "skipped_other_policies": 0
     }
   ],
-  "routing_direct_rules": 112909,
-  "native_early_reject_rules": 201033,
+  "routing_direct_rules": 113047,
+  "native_early_reject_rules": 218257,
   "native_deferred_rules": [
     {
       "kind": "DOMAIN-SUFFIX",
@@ -100,27 +114,27 @@
   },
   "files": {
     "native-reject.module": {
-      "bytes": 11045929,
-      "sha256": "fa3786d4ad7598d8f5b16d7a2192087ee98ec74f72eff00b845952c78c624726"
+      "bytes": 12000654,
+      "sha256": "c023efca941e71875e4bec0dd8735b2ae8f94204d44981d567ee5e9b318565a2"
     },
     "reject-deferred.list": {
       "bytes": 86,
       "sha256": "6c74b582fed1e26c1171b957f2b0bac3da24cd89601378faa0e60b86c8ec22db"
     },
     "direct.list": {
-      "bytes": 3011760,
-      "sha256": "ba83090c7a3e94ba44493455acce6a79ee5c926571340afe63106d2b7c91f445"
+      "bytes": 3013382,
+      "sha256": "407e7d742e53eb8ce3ad1347e49047846d696f6c8111ba6b625c38d5f4f736fa"
     },
     "adblock.module": {
-      "bytes": 374163,
-      "sha256": "efece7663c9e0279c410c1c79dfe9afef83ac8e3f9bcc1b54cb66bf732d15565"
+      "bytes": 375177,
+      "sha256": "79acd3aeb18ac6ce32f8d3845fef7e0634c6f501383f634bb200f482bcd7703f"
     }
   },
   "adblock_source": {
     "url": "https://raw.githubusercontent.com/zirawell/R-Store/refs/heads/main/Rule/Surge/Adblock/All/allAdBlock.sgmodule",
-    "sha256": "b5a86bacce32f89ec1470829aabfbb94936a6ef2f091b1d51990d6f6b9e23888",
+    "sha256": "812b05bc0d8001bbc9036f76730167849dffb6d7b7f39a22a0c3648b21e36ca2",
     "removed_empty_chatgpt_status_rules": 1,
     "repaired_travelcube_exception_rules": 2,
-    "preserved_rule_count": 1444
+    "preserved_rule_count": 1446
   }
 }
