@@ -27,7 +27,7 @@
     {
       "name": "gmo-direct",
       "url": "https://cdn.jsdelivr.net/gh/GMOogway/shadowrocket-rules@master/sr_direct_list.module",
-      "sha256": "61b9a1a3e0157b9c4dc5739d0e97ee96c5c4ae1eabb4c1f104396b2cd7dd19e7",
+      "sha256": "2c5a4cc735b7cd02a93efcaa4e878ac361298fa5ea27bed36fe6a8b4f3c9cc4a",
       "domains": 108160,
       "extra_rules": 3,
       "fallback": false,
@@ -39,8 +39,8 @@
     {
       "name": "main-reject",
       "url": "https://cdn.jsdelivr.net/gh/Vincent-Loeng/shadowrocket-rules@release/reject.list",
-      "sha256": "f07b3b8dd1231ade91ed35f5a6539bf7cd1d8d93abd30fc3e63c45fc186805a7",
-      "domains": 217932,
+      "sha256": "423d350cbc878ea2ec382d4f4f301d3485b0adf49d00c478ecb640f31323e9c8",
+      "domains": 217933,
       "extra_rules": 0,
       "fallback": false,
       "fallback_recorded": null,
@@ -51,8 +51,8 @@
     {
       "name": "gmo-reject",
       "url": "https://cdn.jsdelivr.net/gh/GMOogway/shadowrocket-rules@master/sr_reject_list.module",
-      "sha256": "160a1eacfd1a4afcfd3b1a0a75626f5b8c6ca2327088f44a069101612585bf76",
-      "domains": 217937,
+      "sha256": "da26a02a853521493496acb9c7e3dd11dee6ca77c1effd0b3afbb59ab4bf0633",
+      "domains": 217938,
       "extra_rules": 0,
       "fallback": false,
       "fallback_recorded": null,
@@ -86,7 +86,7 @@
     }
   ],
   "routing_direct_rules": 113047,
-  "native_early_reject_rules": 218257,
+  "native_early_reject_rules": 218258,
   "native_deferred_rules": [
     {
       "kind": "DOMAIN-SUFFIX",
@@ -114,8 +114,8 @@
   },
   "files": {
     "native-reject.module": {
-      "bytes": 12000654,
-      "sha256": "c023efca941e71875e4bec0dd8735b2ae8f94204d44981d567ee5e9b318565a2"
+      "bytes": 12002729,
+      "sha256": "1059e76ef8db706a108d74b3871224797aec3a49895fee7baf46cffb0030c46a"
     },
     "reject-deferred.list": {
       "bytes": 86,
