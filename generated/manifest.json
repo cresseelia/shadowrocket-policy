@@ -27,8 +27,8 @@
     {
       "name": "gmo-direct",
       "url": "https://cdn.jsdelivr.net/gh/GMOogway/shadowrocket-rules@master/sr_direct_list.module",
-      "sha256": "2c5a4cc735b7cd02a93efcaa4e878ac361298fa5ea27bed36fe6a8b4f3c9cc4a",
-      "domains": 108160,
+      "sha256": "060f638feb351dc8f72431c41fb90d314fdae2333abbed8bd6b5cc20fdddd591",
+      "domains": 108098,
       "extra_rules": 3,
       "fallback": false,
       "fallback_recorded": null,
@@ -39,8 +39,8 @@
     {
       "name": "main-reject",
       "url": "https://cdn.jsdelivr.net/gh/Vincent-Loeng/shadowrocket-rules@release/reject.list",
-      "sha256": "423d350cbc878ea2ec382d4f4f301d3485b0adf49d00c478ecb640f31323e9c8",
-      "domains": 217933,
+      "sha256": "2ce109ce20d425eaba1aab7df46cd55754c7f27ae81e46a31ffaca119aa6e1be",
+      "domains": 218302,
       "extra_rules": 0,
       "fallback": false,
       "fallback_recorded": null,
@@ -51,8 +51,8 @@
     {
       "name": "gmo-reject",
       "url": "https://cdn.jsdelivr.net/gh/GMOogway/shadowrocket-rules@master/sr_reject_list.module",
-      "sha256": "da26a02a853521493496acb9c7e3dd11dee6ca77c1effd0b3afbb59ab4bf0633",
-      "domains": 217938,
+      "sha256": "7b169ec3a983e6317abfe3fea90be2410db6c0bb20bc651046a82bf34eba6685",
+      "domains": 218352,
       "extra_rules": 0,
       "fallback": false,
       "fallback_recorded": null,
@@ -85,8 +85,8 @@
       "skipped_other_policies": 0
     }
   ],
-  "routing_direct_rules": 113047,
-  "native_early_reject_rules": 218258,
+  "routing_direct_rules": 113052,
+  "native_early_reject_rules": 218673,
   "native_deferred_rules": [
     {
       "kind": "DOMAIN-SUFFIX",
@@ -114,16 +114,16 @@
   },
   "files": {
     "native-reject.module": {
-      "bytes": 12002729,
-      "sha256": "1059e76ef8db706a108d74b3871224797aec3a49895fee7baf46cffb0030c46a"
+      "bytes": 12024916,
+      "sha256": "12c6dd70e18b0ea254d7e6384ab017f83512f8480f96c3479ffa9eb9b0ea35d5"
     },
     "reject-deferred.list": {
       "bytes": 86,
       "sha256": "6c74b582fed1e26c1171b957f2b0bac3da24cd89601378faa0e60b86c8ec22db"
     },
     "direct.list": {
-      "bytes": 3013382,
-      "sha256": "407e7d742e53eb8ce3ad1347e49047846d696f6c8111ba6b625c38d5f4f736fa"
+      "bytes": 3013520,
+      "sha256": "54f25530b8169fc1c0b69b499eb00171e0cd085330013ad0912b2e1d307f074d"
     },
     "adblock.module": {
       "bytes": 375177,
